@@ -60,10 +60,10 @@ export default function About() {
             <Reveal direction="left">
               <h2 className="text-3xl font-heading font-semibold mb-6 text-text">Our Story</h2>
               <p className="text-text-muted text-lg mb-6 leading-relaxed">
-                Founded over 10 years ago, The Pink Realty started with a simple vision: to make real estate transactions transparent, stress-free, and rewarding. What began as a small agency has grown into a leading consultancy serving thousands of happy families across Mumbai and Navi Mumbai.
+                For over 25 years, The Pink Realty has been helping families across Mumbai and Navi Mumbai find the right property with confidence. Built on a foundation of trust, transparency, and personalized service, we combine deep market expertise with a client-first approach to deliver seamless real estate experiences and lasting relationships.
               </p>
               <p className="text-text-muted text-lg mb-8 leading-relaxed">
-                We pride ourselves on our deep local market knowledge, unwavering ethics, and a client-first approach that turns first-time buyers into lifelong partners.
+                We pride ourselves on our deep local market expertise, unwavering ethics, and commitment to guiding every client with honesty, care, and professionalism, ensuring their property journey is smooth, rewarding, and successful.
               </p>
               <blockquote className="border-l-4 border-pink pl-6 italic text-xl text-text font-heading">
                 "Our success is measured not by the number of properties sold, but by the smiles of the families we help."
@@ -140,14 +140,9 @@ export default function About() {
                     <img src={member.photo} alt={member.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
                   </div>
                   <div className="p-6 bg-surface border-t border-border">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <h4 className="text-xl font-semibold">{member.name}</h4>
-                        <p className="text-pink text-sm font-medium">{member.role}</p>
-                      </div>
-                      <a href={member.linkedin} className="text-text-muted hover:text-[#0A66C2] transition-colors" aria-label="LinkedIn Profile">
-                        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-                      </a>
+                    <div className="mb-2">
+                      <h4 className="text-xl font-semibold">{member.name}</h4>
+                      <p className="text-pink text-sm font-medium">{member.role}</p>
                     </div>
                     <p className="text-text-muted text-sm mt-3">{member.bio}</p>
                   </div>

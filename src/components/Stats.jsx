@@ -30,7 +30,7 @@ export default function Stats() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full divide-x-0 md:divide-x divide-border">
             <Reveal delay={100}><StatItem icon={Home} end={500} label="Properties Sold" /></Reveal>
-            <Reveal delay={200}><StatItem icon={Users} end={10} label="Years of Experience" /></Reveal>
+            <Reveal delay={200}><StatItem icon={Users} end={25} label="Years of Experience" /></Reveal>
             <Reveal delay={300}><StatItem icon={MapPin} end={15} label="Prime Locations" /></Reveal>
             <Reveal delay={400}><StatItem icon={Heart} end={1000} label="Happy Clients" /></Reveal>
           </div>

@@ -11,7 +11,7 @@ const reasons = [
   },
   {
     icon: TrendingUp,
-    title: "Local Market Knowledge",
+    title: "Local Market Expertise",
     desc: "In-depth insights for better decisions."
   },
   {
