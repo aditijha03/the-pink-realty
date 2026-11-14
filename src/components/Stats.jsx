@@ -24,7 +24,7 @@ function StatItem({ icon: Icon, end, suffix = "+", label }) {
 
 export default function Stats() {
   return (
-    <section className="relative z-20 -mt-10 max-w-7xl mx-auto px-4 xl:px-8 mb-24">
+    <section className="relative z-20 mt-8 md:mt-12 max-w-7xl mx-auto px-4 xl:px-8 mb-20 md:mb-24">
       <Reveal>
         <div className="bg-surface rounded-2xl shadow-soft dark:shadow-[0_4px_20px_var(--glow)] border border-border p-6 md:p-8 flex flex-col items-center transition-colors duration-300">
           
