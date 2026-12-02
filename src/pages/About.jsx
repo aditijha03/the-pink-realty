@@ -175,7 +175,7 @@ export default function About() {
       <section aria-label="Registered and partnered developers" className="py-16 bg-surface-2 border-y border-border overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 xl:px-8 text-center mb-8">
           <Reveal>
-            <h3 className="text-xl font-medium text-text-muted">Registered & Partnered With</h3>
+            <h3 className="text-xl font-medium text-slate-600 dark:text-text-muted">Registered & Partnered With</h3>
           </Reveal>
         </div>
 
@@ -219,8 +219,8 @@ export default function About() {
 
         <div className="max-w-7xl mx-auto px-4 xl:px-8 text-center mt-8">
           <Reveal>
-            <p className="text-sm md:text-base text-text-muted">
-              Looking to collaborate with us? <Link to="/refer-and-earn" className="text-pink font-semibold hover:underline inline-flex items-center gap-1">Partner with us &rarr;</Link>
+            <p className="text-sm md:text-base text-slate-600 dark:text-text-muted">
+              Looking to collaborate with us? <Link to="/refer-and-earn" className="text-[#B81D5B] dark:text-pink font-semibold hover:underline inline-flex items-center gap-1">Partner with us &rarr;</Link>
             </p>
           </Reveal>
         </div>

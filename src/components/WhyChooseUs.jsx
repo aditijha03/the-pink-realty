@@ -44,7 +44,7 @@ export default function WhyChooseUs() {
             <p className="text-pink font-semibold tracking-widest text-sm uppercase mb-3">
               WHY CHOOSE US
             </p>
-            <h2 className="text-4xl md:text-5xl font-heading font-bold text-white max-w-2xl mx-auto leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-white max-w-5xl mx-auto leading-tight md:whitespace-nowrap">
               You will get your best dream home
             </h2>
           </Reveal>
