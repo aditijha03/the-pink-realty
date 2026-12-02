@@ -8,7 +8,7 @@ export default function Hero() {
   const [location, setLocation] = useState('');
   const [propertyType, setPropertyType] = useState('Any Type');
   const navigate = useNavigate();
-  const tabs = ['Buy', 'Rent', 'Sell', 'Projects'];
+  const tabs = ['Buy', 'Sell', 'Rent', 'Projects'];
 
   const handleSearch = (e) => {
     e.preventDefault();

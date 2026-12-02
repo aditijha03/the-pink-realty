@@ -311,7 +311,7 @@
 .partner-marquee-track {
   display: flex !important;
   width: max-content !important;
-  animation: marquee-scroll 25s linear infinite !important;
+  animation: marquee-scroll 32s linear infinite !important;
   will-change: transform;
 }
 

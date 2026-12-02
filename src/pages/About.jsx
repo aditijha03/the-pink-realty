@@ -38,6 +38,17 @@ export default function About() {
     { title: "Client First", icon: <Users className="w-6 h-6 text-pink" />, desc: "Your needs dictate our actions and recommendations." }
   ];
 
+  const registeredPartners = [
+    { name: 'Hiranandani Communities', logo: '/partners/hiranandani-communities.webp', width: 973, height: 240 },
+    { name: 'Raheja Universal', logo: '/partners/raheja-universal.webp', width: 384, height: 101 },
+    { name: 'Godrej Residential', logo: '/partners/godrej-residential.webp', width: 213, height: 44 },
+    { name: 'Gami Group', logo: '/partners/gami-group.webp', width: 400, height: 156 },
+    { name: 'Satyam Metro', logo: '/partners/satyam-metro.webp', width: 446, height: 159 },
+    { name: 'Today Global', logo: '/partners/today-global.webp', width: 437, height: 182 },
+    { name: 'Paradise Group', logo: '/partners/paradise-group.webp', width: 321, height: 139 },
+    { name: 'Kamdhenu', logo: '/partners/kamdhenu.webp', width: 667, height: 163 }
+  ];
+
 
   return (
     <>
@@ -161,7 +172,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="py-16 bg-surface-2 border-y border-border overflow-hidden">
+      <section aria-label="Registered and partnered developers" className="py-16 bg-surface-2 border-y border-border overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 xl:px-8 text-center mb-8">
           <Reveal>
             <h3 className="text-xl font-medium text-text-muted">Registered & Partnered With</h3>
@@ -174,31 +185,35 @@ export default function About() {
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-28 md:w-44 bg-gradient-to-l from-surface-2 to-transparent z-10" />
 
           <div className="animate-marquee partner-marquee-track flex items-center">
-            {[
-              'Hiranandani Fortune City',
-              'Raheja Universal',
-              'Godrej Residential',
-              'Gami Group',
-              'Satyam Metro',
-              'Today Global',
-              'Paradise Group',
-              'Kamdhenu',
-              'Hiranandani Fortune City',
-              'Raheja Universal',
-              'Godrej Residential',
-              'Gami Group',
-              'Satyam Metro',
-              'Today Global',
-              'Paradise Group',
-              'Kamdhenu'
-            ].map((partner, index) => (
-              <div key={index} className="flex items-center gap-8 sm:gap-14 pr-8 sm:pr-14 shrink-0">
-                <span className="font-heading font-bold text-lg sm:text-xl md:text-2xl text-text opacity-75 hover:opacity-100 hover:text-pink transition-all whitespace-nowrap tracking-wide cursor-default">
-                  {partner}
-                </span>
-                <span className="w-2 h-2 rounded-full bg-pink/40 shrink-0" aria-hidden="true" />
-              </div>
-            ))}
+            {[0, 1].map((copyIndex) =>
+              registeredPartners.map((partner, index) => {
+                const isDuplicate = copyIndex === 1;
+                return (
+                  <div
+                    key={`${copyIndex}-${index}`}
+                    aria-hidden={isDuplicate ? 'true' : undefined}
+                    className="pr-5 sm:pr-7 shrink-0"
+                  >
+                    <div className="group flex items-center gap-3.5 bg-surface border border-border hover:border-pink/40 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-soft dark:shadow-none transition-all duration-300">
+                      <div className="h-11 sm:h-12 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0">
+                        <img
+                          src={partner.logo}
+                          alt={isDuplicate ? '' : `${partner.name} logo`}
+                          width={partner.width}
+                          height={partner.height}
+                          loading="eager"
+                          decoding="async"
+                          className="no-filter h-full w-auto max-w-[130px] sm:max-w-[160px] object-contain"
+                        />
+                      </div>
+                      <span className="font-heading font-semibold text-base sm:text-lg text-text group-hover:text-pink transition-colors whitespace-nowrap tracking-wide">
+                        {partner.name}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
 

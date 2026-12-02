@@ -42,7 +42,7 @@ export default function WhyChooseUs() {
         <div className="text-center mb-20">
           <Reveal>
             <p className="text-pink font-semibold tracking-widest text-sm uppercase mb-3">
-              WHY CHOOSEUS
+              WHY CHOOSE US
             </p>
             <h2 className="text-4xl md:text-5xl font-heading font-bold text-white max-w-2xl mx-auto leading-tight">
               You will get your best dream home
