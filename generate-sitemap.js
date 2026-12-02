@@ -4,7 +4,44 @@ import path from 'path';
 const domain = 'https://thepinkrealty.com';
 const distPath = path.resolve('./dist');
 
+function generateSpaShell() {
+  const distIndexPath = path.join(distPath, 'index.html');
+  const templatePath = path.resolve('./index.html');
+  if (!fs.existsSync(distIndexPath) || !fs.existsSync(templatePath)) return;
+
+  const distHtml = fs.readFileSync(distIndexPath, 'utf8');
+  const headMatch = distHtml.match(/<head>([\s\S]*?)<\/head>/i);
+  const headHtml = headMatch ? headMatch[1] : '';
+
+  const assetTags = headHtml.match(
+    /<(?:script\b[^>]*src="\/assets\/[^"]+"[^>]*><\/script>|link\b[^>]*href="\/assets\/[^"]+"[^>]*>)/gi
+  ) || [];
+
+  let spaHtml = fs.readFileSync(templatePath, 'utf8');
+  spaHtml = spaHtml.replace('<!--head-tags-->', assetTags.join('\n    '));
+  spaHtml = spaHtml.replace(/<script\b[^>]*src="\/src\/main\.jsx"[^>]*><\/script>\s*/i, '');
+
+  fs.writeFileSync(path.join(distPath, 'spa.html'), spaHtml);
+}
+
+function copyManifestFallback() {
+  const manifestFiles = fs.readdirSync(distPath).filter(
+    f => f.startsWith('static-loader-data-manifest-') && f.endsWith('.json') && f !== 'static-loader-data-manifest-undefined.json'
+  );
+  if (manifestFiles.length > 0) {
+    fs.copyFileSync(
+      path.join(distPath, manifestFiles[0]),
+      path.join(distPath, 'static-loader-data-manifest-undefined.json')
+    );
+  }
+}
+
 async function generate() {
+  if (fs.existsSync(distPath)) {
+    generateSpaShell();
+    copyManifestFallback();
+  }
+
   let propertySlugs = [];
   const useMock = process.env.VITE_USE_MOCK === 'true';
 
@@ -64,15 +101,6 @@ Sitemap: ${domain}/sitemap.xml`;
     fs.writeFileSync(path.join(distPath, 'sitemap.xml'), sitemap);
     fs.writeFileSync(path.join(distPath, 'robots.txt'), robotsTxt);
     console.log('Sitemap and robots.txt generated successfully.');
-
-    // Ensure vite-react-ssg manifest fallback exists for client hydration
-    const manifestFiles = fs.readdirSync(distPath).filter(f => f.startsWith('static-loader-data-manifest-') && f.endsWith('.json') && f !== 'static-loader-data-manifest-undefined.json');
-    if (manifestFiles.length > 0) {
-      fs.copyFileSync(
-        path.join(distPath, manifestFiles[0]),
-        path.join(distPath, 'static-loader-data-manifest-undefined.json')
-      );
-    }
   } else {
     console.error('dist directory not found.');
   }

@@ -76,6 +76,15 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
+// Health check (before rate limiters so Render/uptime probes always get a fast response)
+app.get('/api/health', (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    ok: dbReady,
+    dbState: mongoose.connection.readyState
+  });
+});
+
 app.use(globalLimiter);
 
 const uploadRoutes = require('./routes/upload');
@@ -152,12 +161,31 @@ mongoose.connection.on('disconnected', () => {
   console.warn('Mongoose disconnected from MongoDB');
 });
 
-mongoose.connect(dbUri)
-  .then(async () => {
+let isConnecting = false;
+
+async function connectDatabase() {
+  if (isConnecting || mongoose.connection.readyState === 1) return;
+  isConnecting = true;
+  try {
+    await mongoose.connect(dbUri, {
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 20000,
+    });
     console.log('Connected to MongoDB');
-    await Property.resequenceReferences();
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-  })
-  .catch(err => console.error('MongoDB connection error:', err));
+    Property.resequenceReferences().catch(err => {
+      console.error('Property resequence error:', err);
+    });
+  } catch (err) {
+    console.error('MongoDB connection error:', err);
+    setTimeout(connectDatabase, 10000);
+  } finally {
+    isConnecting = false;
+  }
+}
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  connectDatabase();
+});
 
 module.exports = app;

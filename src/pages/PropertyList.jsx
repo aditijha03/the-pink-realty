@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Head } from 'vite-react-ssg';
 import { useSearchParams, Link } from 'react-router-dom';
 import PageHero from '../components/PageHero';
@@ -6,7 +6,7 @@ import PropertyCard from '../components/PropertyCard';
 import Reveal from '../components/Reveal';
 import { propertiesData as mockProperties } from '../data/properties';
 import { normalizeListingType, isSaleListing } from '../lib/propertyType';
-import { SlidersHorizontal, Search, X, Grid, List as ListIcon, MapPin, Home, Info, Filter, Loader } from 'lucide-react';
+import { SlidersHorizontal, Search, X, Grid, List as ListIcon, MapPin, Home, Info, Filter, Loader, RefreshCw } from 'lucide-react';
 
 export default function PropertyList() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -16,67 +16,80 @@ export default function PropertyList() {
   const itemsPerPage = 12;
   const [propertiesData, setPropertiesData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
+  const activeControllerRef = useRef(null);
 
-  useEffect(() => {
+  const fetchProperties = useCallback(async (isRefetch = false) => {
+    if (activeControllerRef.current) {
+      activeControllerRef.current.abort();
+    }
     const controller = new AbortController();
-    async function fetchProperties(isRefetch = false) {
-      if (import.meta.env.VITE_USE_MOCK === 'true' && import.meta.env.DEV) {
-        setPropertiesData([]);
-        if (!isRefetch) setLoading(false);
-      } else {
-        try {
-          const { apiFetch } = await import('../lib/api');
-          const rawResponse = await apiFetch('/public/properties', { 
-            signal: controller.signal,
-            skipCache: isRefetch 
-          });
-          
-          
-          
-          
-          const dataList = Array.isArray(rawResponse) ? rawResponse : (rawResponse?.data || []);
-          
+    activeControllerRef.current = controller;
 
-          const mappedData = dataList.map(p => ({
-            ...p,
-            id: p._id,
-            rawPrice: typeof p.price === 'number' ? p.price : 0,
-            type: normalizeListingType(p.listingType),
-            bhk: p.bedrooms ? p.bedrooms.toString() : 'any',
-            beds: p.bedrooms || 0,
-            baths: p.bathrooms || 0,
-            sqft: p.areaSqft || 0,
-            status: (p.constructionStatus || p.status || 'ready to move').toLowerCase(),
-            image: p.images?.[0]?.url || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
-            location: (typeof p.location === 'object' ? (p.location?.city || p.location?.area || 'Mumbai') : (p.location || 'Mumbai')),
-            propertyType: (p.propertyType || 'apartment').toLowerCase(),
-            furnishing: (p.furnishing || 'unfurnished').toLowerCase(),
-            title: p.title || '',
-            description: p.description || ''
-          }));
-          
-          
-          setPropertiesData(mappedData);
-        } catch (error) {
-          if (error.name === 'AbortError') return;
-          console.error("Error fetching properties:", error);
-          setPropertiesData([]);
-        } finally {
-          if (!controller.signal.aborted && !isRefetch) {
-            setLoading(false);
-          }
-        }
+    if (!isRefetch) {
+      setLoading(true);
+      setFetchError(false);
+    }
+
+    if (import.meta.env.VITE_USE_MOCK === 'true' && import.meta.env.DEV) {
+      setPropertiesData([]);
+      setFetchError(false);
+      if (!isRefetch) setLoading(false);
+      return;
+    }
+
+    try {
+      const { apiFetch } = await import('../lib/api');
+      const rawResponse = await apiFetch('/public/properties', {
+        signal: controller.signal,
+        skipCache: isRefetch
+      });
+
+      const dataList = Array.isArray(rawResponse) ? rawResponse : (rawResponse?.data || []);
+
+      const mappedData = dataList.map(p => ({
+        ...p,
+        id: p._id,
+        rawPrice: typeof p.price === 'number' ? p.price : 0,
+        type: normalizeListingType(p.listingType),
+        bhk: p.bedrooms ? p.bedrooms.toString() : 'any',
+        beds: p.bedrooms || 0,
+        baths: p.bathrooms || 0,
+        sqft: p.areaSqft || 0,
+        status: (p.constructionStatus || p.status || 'ready to move').toLowerCase(),
+        image: p.images?.[0]?.url || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
+        location: (typeof p.location === 'object' ? (p.location?.city || p.location?.area || 'Mumbai') : (p.location || 'Mumbai')),
+        propertyType: (p.propertyType || 'apartment').toLowerCase(),
+        furnishing: (p.furnishing || 'unfurnished').toLowerCase(),
+        title: p.title || '',
+        description: p.description || ''
+      }));
+
+      setPropertiesData(mappedData);
+      setFetchError(false);
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      console.error("Error fetching properties:", error);
+      if (!isRefetch) {
+        setPropertiesData([]);
+        setFetchError(true);
+      }
+    } finally {
+      if (!controller.signal.aborted && !isRefetch) {
+        setLoading(false);
       }
     }
-    
-    fetchProperties();
+  }, []);
+
+  useEffect(() => {
+    fetchProperties(false);
 
     const onFocusOrVisibility = () => {
       if (document.visibilityState === 'visible') {
         fetchProperties(true);
       }
     };
-    
+
     const onStorage = (e) => {
       if (e.key === 'properties-updated') {
         fetchProperties(true);
@@ -88,20 +101,20 @@ export default function PropertyList() {
         fetchProperties(true);
       }
     };
-    
+
     window.addEventListener('focus', onFocusOrVisibility);
     document.addEventListener('visibilitychange', onFocusOrVisibility);
     window.addEventListener('storage', onStorage);
     window.addEventListener('swr-update', onSwrUpdate);
 
     return () => {
-      controller.abort();
+      activeControllerRef.current?.abort();
       window.removeEventListener('focus', onFocusOrVisibility);
       document.removeEventListener('visibilitychange', onFocusOrVisibility);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('swr-update', onSwrUpdate);
     };
-  }, []);
+  }, [fetchProperties]);
 
   const initialTypeParam = searchParams.get('type');
   const [filters, setFilters] = useState({
@@ -409,7 +422,11 @@ export default function PropertyList() {
           <main className="lg:w-3/4 flex flex-col">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
               <h2 className="text-xl font-medium text-text">
-                {filteredProperties.length} {filteredProperties.length === 1 ? 'property' : 'properties'} found
+                {loading
+                  ? 'Loading properties...'
+                  : fetchError
+                    ? 'Unable to load properties'
+                    : `${filteredProperties.length} ${filteredProperties.length === 1 ? 'property' : 'properties'} found`}
               </h2>
               
               <div className="flex items-center gap-4 w-full sm:w-auto">
@@ -446,6 +463,19 @@ export default function PropertyList() {
               <div className="flex-grow flex items-center justify-center py-20">
                 <Loader className="w-10 h-10 text-pink animate-spin" />
               </div>
+            ) : fetchError ? (
+              <Reveal className="flex-grow flex flex-col items-center justify-center text-center py-20 px-6 bg-surface rounded-2xl shadow-soft border border-border transition-colors duration-300">
+                <RefreshCw className="w-14 h-14 text-pink/60 mb-4" />
+                <h3 className="text-2xl font-heading font-semibold mb-2 text-text">Unable to load properties</h3>
+                <p className="text-text-muted mb-6 max-w-md mx-auto">Our property server is temporarily unavailable or waking up. Please try again in a moment.</p>
+                <button
+                  onClick={() => fetchProperties(false)}
+                  className="bg-pink-button text-white px-8 py-3 rounded-full font-medium hover:bg-pink-button-hover transition-colors shadow-soft inline-flex items-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Retry
+                </button>
+              </Reveal>
             ) : displayedProperties.length > 0 ? (
               <>
                 <div className={view === 'grid' ? 'grid md:grid-cols-2 lg:grid-cols-3 gap-6' : 'flex flex-col gap-6'}>

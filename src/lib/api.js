@@ -23,6 +23,56 @@ function showToast(message) {
   setTimeout(() => div.remove(), 4000);
 }
 
+const RETRYABLE_GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+function waitWithSignal(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      cleanup();
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      cleanup();
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    const cleanup = () => {
+      signal?.removeEventListener('abort', onAbort);
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+async function fetchWithRetry(url, fetchOptions, isPublicGet) {
+  const maxAttempts = isPublicGet ? 3 : 1;
+  let lastError;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const response = await fetch(url, fetchOptions);
+      if (isPublicGet && RETRYABLE_GATEWAY_STATUSES.has(response.status) && attempt < maxAttempts - 1) {
+        await waitWithSignal(1500 * (attempt + 1), fetchOptions.signal);
+        continue;
+      }
+      return response;
+    } catch (err) {
+      if (err.name === 'AbortError' || fetchOptions.signal?.aborted) {
+        throw err;
+      }
+      lastError = err;
+      if (attempt < maxAttempts - 1) {
+        await waitWithSignal(1500 * (attempt + 1), fetchOptions.signal);
+        continue;
+      }
+      throw lastError;
+    }
+  }
+}
+
 export const apiFetch = async (endpoint, options = {}) => {
   const method = options.method || 'GET';
   const skipCache = options.skipCache === true;
@@ -64,11 +114,12 @@ export const apiFetch = async (endpoint, options = {}) => {
     delete headers['Content-Type'];
   }
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const isPublicGet = method === 'GET' && endpoint.startsWith('/public/');
+  const response = await fetchWithRetry(`${BASE_URL}${endpoint}`, {
     ...options,
     headers,
     credentials: 'include',
-  });
+  }, isPublicGet);
 
   if (response.status === 429) {
     showToast('Too many requests. Please try again later.');
