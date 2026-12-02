@@ -45,7 +45,7 @@ export default function WhyChooseUs() {
               WHY CHOOSEUS
             </p>
             <h2 className="text-4xl md:text-5xl font-heading font-bold text-white max-w-2xl mx-auto leading-tight">
-              You will get best your dream home
+              You will get your best dream home
             </h2>
           </Reveal>
         </div>

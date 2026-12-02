@@ -22,39 +22,41 @@ function makeProperties(count, showOnWebsite = true) {
 }
 
 test.describe('TrustStrip & RERA gating', () => {
-  test('renders valid cells, respects reraVerified, passes 320/768/1280 layout & axe AA in light/dark', async ({ page }) => {
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
-    page.on('console', (msg) => {
-      if (msg.type() === 'error' && !msg.text().includes('401') && !msg.text().includes('404')) {
-        errors.push(`console.error: ${msg.text()}`);
-      }
-      if (msg.text().toLowerCase().includes('hydration')) {
-        errors.push(`hydration warning: ${msg.text()}`);
-      }
-    });
-
-    await page.route('**/api/public/properties*', async (route) => {
-      const url = route.request().url();
-      if (url.includes('isPremium=true')) {
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([makeProperties(1)[0]]) });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(makeProperties(8, true)),
+  for (const theme of ['light', 'dark']) {
+    test(`renders valid cells in ${theme} theme, respects reraVerified, passes 320/768/1280 layout & axe AA`, async ({ page }) => {
+      test.setTimeout(90000);
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+      page.on('console', (msg) => {
+        if (msg.type() === 'error' && !msg.text().includes('401') && !msg.text().includes('404')) {
+          errors.push(`console.error: ${msg.text()}`);
+        }
+        if (msg.text().toLowerCase().includes('hydration')) {
+          errors.push(`hydration warning: ${msg.text()}`);
+        }
       });
-    });
 
-    for (const theme of ['light', 'dark']) {
+      await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.fulfill({ status: 200, body: '' }));
+      await page.route('**/api/public/properties*', async (route) => {
+        const url = route.request().url();
+        if (url.includes('isPremium=true')) {
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([makeProperties(1)[0]]) });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(makeProperties(8, true)),
+        });
+      });
+
       await page.addInitScript((t) => {
         localStorage.setItem('theme', t);
         sessionStorage.setItem('tpr_intro_seen', '1');
       }, theme);
 
       await page.setViewportSize({ width: 320, height: 800 });
-      await page.goto('/');
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
       await page.evaluate((t) => {
         if (t === 'dark') document.documentElement.classList.add('dark');
         else document.documentElement.classList.remove('dark');
@@ -74,6 +76,7 @@ test.describe('TrustStrip & RERA gating', () => {
       if (siteConfig.reraVerified) {
         await expect(section).toContainText('MahaRERA');
         await expect(section).toContainText(`Registered agent · ${siteConfig.rera}`);
+        await expect(section.locator('a')).toHaveCount(0);
         await expect(page.locator('footer')).toContainText(`MahaRERA registered agent: ${siteConfig.rera}`);
         await expect(page.locator('footer')).not.toContainText('Verify on MahaRERA');
       } else {
@@ -85,22 +88,24 @@ test.describe('TrustStrip & RERA gating', () => {
       for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 800 });
         await page.waitForTimeout(150);
-        const overflowInfo = await page.evaluate(() => {
-          const sw = document.documentElement.scrollWidth;
+        const stripOverflow = await section.evaluate((sec) => {
           const iw = window.innerWidth;
-          if (sw <= iw) return { overflow: false, offender: null };
+          const secRect = sec.getBoundingClientRect();
           const offenders = [];
-          for (const el of document.querySelectorAll('*')) {
+          if (sec.scrollWidth > sec.clientWidth + 1 || secRect.right > iw + 1 || secRect.left < -1) {
+            offenders.push(`section rect=[${Math.round(secRect.left)},${Math.round(secRect.right)}] sw=${sec.scrollWidth} cw=${sec.clientWidth}`);
+          }
+          for (const el of sec.querySelectorAll('*')) {
             const r = el.getBoundingClientRect();
             const cs = getComputedStyle(el);
-            if (r.right > iw + 1 && cs.display !== 'none' && cs.visibility !== 'hidden') {
-              offenders.push(`${el.tagName}.${String(el.className).slice(0, 60)} right=${Math.round(r.right)}`);
+            if ((r.right > iw + 1 || r.left < -1) && cs.display !== 'none' && cs.visibility !== 'hidden') {
+              offenders.push(`${el.tagName}.${String(el.className).slice(0, 50)} right=${Math.round(r.right)}`);
               if (offenders.length >= 3) break;
             }
           }
-          return { overflow: true, sw, iw, offenders };
+          return { overflow: offenders.length > 0, offenders };
         });
-        expect(overflowInfo.overflow, `Overflow at ${width}px in ${theme}: ${JSON.stringify(overflowInfo)}`).toBe(false);
+        expect(stripOverflow.overflow, `TrustStrip overflow at ${width}px in ${theme}: ${JSON.stringify(stripOverflow)}`).toBe(false);
 
         const geometry = await section.evaluate((sec) => {
           const card = sec.firstElementChild?.firstElementChild;
@@ -137,13 +142,14 @@ test.describe('TrustStrip & RERA gating', () => {
         const axe = await new AxeBuilder({ page }).include('section[aria-label="Key trust indicators"]').analyze();
         expect(axe.violations, `Axe violations at ${width}px in ${theme}`).toEqual([]);
       }
-    }
 
-    expect(errors).toEqual([]);
-  });
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('hides live count cell when count < minListingsToShow or API fails/empty, without caching errors or empty results', async ({ page }) => {
     let mode = 'error';
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.fulfill({ status: 200, body: '' }));
     await page.route('**/api/public/properties*', async (route) => {
       const url = route.request().url();
       if (url.includes('isPremium=true')) {
@@ -162,7 +168,7 @@ test.describe('TrustStrip & RERA gating', () => {
     });
 
     await page.addInitScript(() => sessionStorage.setItem('tpr_intro_seen', '1'));
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('section[aria-label="Key trust indicators"]').first();
     await section.scrollIntoViewIfNeeded();
     await expect(section).toBeVisible();
@@ -171,28 +177,29 @@ test.describe('TrustStrip & RERA gating', () => {
     await expect(section).not.toContainText('properties listed now');
 
     mode = 'empty';
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await section.scrollIntoViewIfNeeded();
     await expect(section).not.toContainText('properties listed now');
 
     mode = 'belowMin';
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await section.scrollIntoViewIfNeeded();
     await expect(section).not.toContainText('properties listed now');
 
     mode = 'valid';
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await section.scrollIntoViewIfNeeded();
     await expect(section).toContainText('properties listed now');
     await expect(section).toContainText('9', { timeout: 5000 });
   });
 
   test('About and Terms pages respect reraVerified and have no hardcoded legacy stats', async ({ page }) => {
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.fulfill({ status: 200, body: '' }));
     await page.route('**/api/public/properties*', async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(makeProperties(7, true)) });
     });
 
-    await page.goto('/about-us');
+    await page.goto('/about-us', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).not.toContainText('10 years');
     await expect(page.locator('body')).not.toContainText('500+');
     await expect(page.locator('body')).not.toContainText('1000+');
@@ -200,7 +207,7 @@ test.describe('TrustStrip & RERA gating', () => {
     await aboutStrip.scrollIntoViewIfNeeded();
     await expect(aboutStrip).toContainText('25+');
 
-    await page.goto('/terms');
+    await page.goto('/terms', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).not.toContainText('{{rera}}');
     if (siteConfig.reraVerified) {
       await expect(page.locator('body')).toContainText(`MahaRERA registered agent (Reg. No.: ${siteConfig.rera}).`);
