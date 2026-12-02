@@ -200,7 +200,7 @@ export default function ContactUs() {
                   </div>
                   <div>
                     <div className="text-sm text-text-muted font-medium mb-1">Working Hours</div>
-                    <div className="font-semibold text-text">Mon - Sat: 9:00 AM - 7:00 PM</div>
+                    <div className="font-semibold text-text">Tues - Sun: 10:00 AM - 7:00 PM</div>
                   </div>
                 </div>
               </div>
@@ -208,13 +208,13 @@ export default function ContactUs() {
               <div>
                 <div className="text-sm text-text-muted font-medium mb-4 pl-4">Follow Us</div>
                 <div className="flex gap-4 pl-4">
-                  <a href={siteConfig.social.twitter} aria-label="Follow us on Instagram" className="w-10 h-10 bg-surface-2 rounded-full flex items-center justify-center text-text-muted border border-border hover:bg-pink-button hover:text-white hover:border-pink transition-all">
+                  <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" className="w-10 h-10 bg-surface-2 rounded-full flex items-center justify-center text-text-muted border border-border hover:bg-pink-button hover:text-white hover:border-pink transition-all">
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                   </a>
-                  <a href={siteConfig.social.facebook} aria-label="Follow us on Facebook" className="w-10 h-10 bg-surface-2 rounded-full flex items-center justify-center text-text-muted border border-border hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all">
+                  <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook" className="w-10 h-10 bg-surface-2 rounded-full flex items-center justify-center text-text-muted border border-border hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all">
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                   </a>
-                  <a href={siteConfig.social.linkedin} aria-label="Connect on LinkedIn" className="w-10 h-10 bg-surface-2 rounded-full flex items-center justify-center text-text-muted border border-border hover:bg-[#0A66C2] hover:text-white hover:border-[#0A66C2] transition-all">
+                  <a href={siteConfig.social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn" className="w-10 h-10 bg-surface-2 rounded-full flex items-center justify-center text-text-muted border border-border hover:bg-[#0A66C2] hover:text-white hover:border-[#0A66C2] transition-all">
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
                   </a>
                 </div>

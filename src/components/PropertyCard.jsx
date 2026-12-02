@@ -3,11 +3,13 @@ import { MapPin, Bed, Maximize, Heart } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSpotlight } from '../hooks/useSpotlight';
 import { calculateEmi, formatCurrency } from '../lib/emi';
+import { isSaleListing } from '../lib/propertyType';
 
 export default function PropertyCard({ property, listView = false }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const spotlightRef = useSpotlight();
   const navigate = useNavigate();
+  const isForSale = isSaleListing(property.type);
 
   return (
     <Link 
@@ -28,7 +30,7 @@ export default function PropertyCard({ property, listView = false }) {
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute top-4 left-4 bg-surface-elevated/90 backdrop-blur text-text text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
-          {property.type === 'Buy' ? 'For Sale' : 'For Rent'}
+          {isForSale ? 'For Sale' : 'For Rent'}
         </div>
         {property.isVerified && (
           <div className="absolute bottom-4 left-4 bg-green-500/90 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
@@ -94,7 +96,7 @@ export default function PropertyCard({ property, listView = false }) {
             <div className="font-heading font-bold text-2xl text-text">
               {property.price}
             </div>
-            {(property.type === 'Buy' || property.type === 'sale') && property.rawPrice && (
+            {isForSale && property.rawPrice && (
               <span 
                 onClick={(e) => {
                   e.preventDefault();

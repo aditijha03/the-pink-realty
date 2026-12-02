@@ -11,8 +11,8 @@ export default function WhyChooseUs() {
     },
     {
       icon: <Home className="w-6 h-6" />,
-      title: "Certified Properties",
-      desc: "Every property we list undergoes strict legal and RERA verification for your complete peace of mind."
+      title: "Screened Properties",
+      desc: "We prioritize clear-title properties and help you review applicable approvals and RERA details."
     },
     {
       icon: <Building className="w-6 h-6" />,

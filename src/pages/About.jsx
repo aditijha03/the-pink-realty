@@ -3,19 +3,24 @@ import { Link } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
 import PageHero from '../components/PageHero';
 import Reveal from '../components/Reveal';
-import Stats from '../components/Stats';
+import TrustStrip from '../components/TrustStrip';
 import Testimonials from '../components/Testimonials';
 import CTA from '../components/CTA';
 import WhyChooseUs from '../components/WhyChooseUs';
 import { teamData } from '../data/team';
+import { siteConfig } from '../data/siteConfig';
 import { Lightbulb, CheckCircle2, Shield, MapPin, Users, Target } from 'lucide-react';
 
 export default function About() {
+  const experiencePhrase = siteConfig.yearsInBusiness
+    ? ` with ${siteConfig.yearsInBusiness} years of experience`
+    : '';
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": "About The Pink Realty",
-    "description": "Learn about The Pink Realty, a trusted real estate consultancy serving Mumbai and Navi Mumbai for over 10 years.",
+    "description": `Learn about The Pink Realty, a trusted real estate consultancy serving Mumbai and Navi Mumbai${experiencePhrase}.`,
     "publisher": {
       "@type": "Organization",
       "name": "The Pink Realty",
@@ -47,7 +52,7 @@ export default function About() {
 
       <PageHero 
         titleHTML="Our <em class='text-pink not-italic font-serif italic'>STORY</em>: Property guidance you can trust."
-        subtitle="Serving Mumbai and Navi Mumbai for over 10 years."
+        subtitle={`Serving Mumbai and Navi Mumbai${experiencePhrase}.`}
         bgImage="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&q=80"
       />
 
@@ -60,7 +65,10 @@ export default function About() {
             <Reveal direction="left">
               <h2 className="text-3xl font-heading font-semibold mb-6 text-text">Our Story</h2>
               <p className="text-text-muted text-lg mb-6 leading-relaxed">
-                For over 25 years, The Pink Realty has been helping families across Mumbai and Navi Mumbai find the right property with confidence. Built on a foundation of trust, transparency, and personalized service, we combine deep market expertise with a client-first approach to deliver seamless real estate experiences and lasting relationships.
+                {siteConfig.yearsInBusiness
+                  ? `With ${siteConfig.yearsInBusiness} years of experience, The Pink Realty`
+                  : 'The Pink Realty'}{' '}
+                has been helping families across Mumbai and Navi Mumbai find the right property with confidence. Built on a foundation of trust, transparency, and personalized service, we combine deep market expertise with a client-first approach to deliver seamless real estate experiences and lasting relationships.
               </p>
               <p className="text-text-muted text-lg mb-8 leading-relaxed">
                 We pride ourselves on our deep local market expertise, unwavering ethics, and commitment to guiding every client with honesty, care, and professionalism, ensuring their property journey is smooth, rewarding, and successful.
@@ -73,7 +81,7 @@ export default function About() {
         </div>
       </section>
 
-      <Stats />
+      <TrustStrip />
 
       <WhyChooseUs />
 

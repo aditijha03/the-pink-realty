@@ -2,7 +2,7 @@ import { siteConfig } from '../data/siteConfig';
 import React from 'react'
 import { Head } from 'vite-react-ssg'
 import Hero from '../components/Hero'
-import Stats from '../components/Stats'
+import TrustStrip from '../components/TrustStrip'
 import FeaturedProperties from '../components/FeaturedProperties'
 import ExploreTypes from '../components/ExploreTypes'
 import FeaturedProject from '../components/FeaturedProject'
@@ -39,9 +39,9 @@ export default function Home() {
           "closes": "19:00"
         },
         "sameAs": [
-          "https://facebook.com/thepinkrealty",
-          "https://instagram.com/thepinkrealty",
-          "https://linkedin.com/company/thepinkrealty"
+          siteConfig.social.facebook,
+          siteConfig.social.instagram,
+          siteConfig.social.linkedin
         ]
       },
       {
@@ -61,7 +61,15 @@ export default function Home() {
             "name": "What are the hidden costs when buying property?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Beyond the property price, consider stamp duty, registration charges, GST (for under-construction), society maintenance deposits, and brokerage if applicable."
+              "text": "Beyond the property price, consider stamp duty, registration charges, GST (for under-construction), and society maintenance deposits — with 0% brokerage fee from The Pink Realty."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much is the brokerage fee?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We charge 0% brokerage fee with complete transparency and zero hidden charges."
             }
           },
           {
@@ -74,7 +82,7 @@ export default function Home() {
           },
           {
             "@type": "Question",
-            "name": "How do I check if a property is RERA approved?",
+            "name": "How do I check if a property is RERA registered?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "You can verify the project's RERA registration number on the official MahaRERA website to ensure compliance and legal safety."
@@ -99,7 +107,7 @@ export default function Home() {
       </Head>
       
       <Hero />
-      <Stats />
+      <TrustStrip />
       <FeaturedProperties />
       <ExploreTypes />
       <FeaturedProject />

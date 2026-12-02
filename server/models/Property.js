@@ -3,6 +3,13 @@
 const mongoose = require('mongoose');
 const Counter = require('./Counter');
 
+/**
+ * Formats a numeric sequence into a padded property reference code (e.g. 6 -> "PR-006").
+ */
+function formatReference(seq) {
+  return `PR-${String(seq).padStart(3, '0')}`;
+}
+
 const propertySchema = new mongoose.Schema({
   reference: { type: String, unique: true },
   slug: { type: String, unique: true },
@@ -35,7 +42,7 @@ propertySchema.pre('save', async function(next) {
         { $inc: { seq: 1 } },
         { new: true, upsert: true }
       );
-      this.reference = `PR-${String(counter.seq).padStart(3, '0')}`;
+      this.reference = formatReference(counter.seq);
     } catch (error) {
       return next(error);
     }
@@ -49,4 +56,51 @@ propertySchema.pre('save', async function(next) {
   next();
 });
 
-module.exports = mongoose.model('Property', propertySchema);
+const Property = mongoose.model('Property', propertySchema);
+
+/**
+ * Reassigns sequential PR-XXX references in chronological order and syncs the counter
+ * so deleting a property closes gaps and subsequent properties stay in order.
+ */
+Property.resequenceReferences = async function resequenceReferences() {
+  const properties = await Property.find({}, '_id reference')
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
+
+  const updates = [];
+  properties.forEach((prop, index) => {
+    const expectedRef = formatReference(index + 1);
+    if (prop.reference !== expectedRef) {
+      updates.push({ id: prop._id, expectedRef });
+    }
+  });
+
+  if (updates.length > 0) {
+    // Two-phase bulkWrite prevents E11000 duplicate-key errors on the unique reference index.
+    await Property.bulkWrite(
+      updates.map(({ id }) => ({
+        updateOne: {
+          filter: { _id: id },
+          update: { $set: { reference: `TEMP-${id.toString()}` } }
+        }
+      }))
+    );
+
+    await Property.bulkWrite(
+      updates.map(({ id, expectedRef }) => ({
+        updateOne: {
+          filter: { _id: id },
+          update: { $set: { reference: expectedRef } }
+        }
+      }))
+    );
+  }
+
+  await Counter.findOneAndUpdate(
+    { _id: 'propertyReference' },
+    { $set: { seq: properties.length } },
+    { upsert: true }
+  );
+};
+
+module.exports = Property;

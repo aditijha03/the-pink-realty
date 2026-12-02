@@ -12,6 +12,7 @@ const adminRoutes = require('./routes/admin');
 const publicRoutes = require('./routes/public');
 const enquiriesRoutes = require('./routes/enquiries');
 const referralsRoutes = require('./routes/referrals');
+const Property = require('./models/Property');
 
 const app = express();
 
@@ -152,8 +153,9 @@ mongoose.connection.on('disconnected', () => {
 });
 
 mongoose.connect(dbUri)
-  .then(() => {
+  .then(async () => {
     console.log('Connected to MongoDB');
+    await Property.resequenceReferences();
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })
   .catch(err => console.error('MongoDB connection error:', err));

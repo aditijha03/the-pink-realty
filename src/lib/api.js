@@ -95,6 +95,11 @@ export const apiFetch = async (endpoint, options = {}) => {
     if (endpoint !== '/auth/me') {
       console.warn('Non-JSON response received:', textData);
     }
+    if (endpoint.startsWith('/public/properties')) {
+      const error = new Error('Invalid JSON response from server');
+      error.status = response.status;
+      throw error;
+    }
     data = { message: textData || 'Invalid response from server' };
   }
 
@@ -112,10 +117,12 @@ export const apiFetch = async (endpoint, options = {}) => {
     throw error;
   }
 
-  // Cache only successful responses and never empty lists
+  // Cache only successful non-empty responses
   if (isCacheableGet) {
-    const isEmptyList = Array.isArray(data) && data.length === 0;
-    if (!isEmptyList) {
+    const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : null);
+    const isValidPublicProperties = !endpoint.startsWith('/public/properties')
+      || (list !== null ? list.length > 0 : Boolean(data && data._id));
+    if (isValidPublicProperties) {
       memoryCache.set(endpoint, { data, timestamp: Date.now() });
     }
   }

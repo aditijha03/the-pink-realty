@@ -57,7 +57,7 @@ export default function Properties() {
     if (!propertyToDelete) return;
     try {
       await apiFetch(`/admin/properties/${propertyToDelete}`, { method: 'DELETE' });
-      setProperties(prev => prev.filter(p => p._id !== propertyToDelete));
+      await fetchProperties();
     } catch (error) {
       alert('Failed to delete property.');
     }

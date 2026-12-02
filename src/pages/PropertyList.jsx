@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero';
 import PropertyCard from '../components/PropertyCard';
 import Reveal from '../components/Reveal';
 import { propertiesData as mockProperties } from '../data/properties';
+import { normalizeListingType, isSaleListing } from '../lib/propertyType';
 import { SlidersHorizontal, Search, X, Grid, List as ListIcon, MapPin, Home, Info, Filter, Loader } from 'lucide-react';
 
 export default function PropertyList() {
@@ -40,7 +41,7 @@ export default function PropertyList() {
             ...p,
             id: p._id,
             rawPrice: typeof p.price === 'number' ? p.price : 0,
-            type: (p.listingType?.toLowerCase() === 'sale' ? 'buy' : p.listingType?.toLowerCase()) || 'buy',
+            type: normalizeListingType(p.listingType),
             bhk: p.bedrooms ? p.bedrooms.toString() : 'any',
             beds: p.bedrooms || 0,
             baths: p.bathrooms || 0,
@@ -102,8 +103,9 @@ export default function PropertyList() {
     };
   }, []);
 
+  const initialTypeParam = searchParams.get('type');
   const [filters, setFilters] = useState({
-    type: searchParams.get('type') || 'all',
+    type: initialTypeParam && initialTypeParam !== 'all' ? normalizeListingType(initialTypeParam) : 'all',
     location: searchParams.get('location') || 'all',
     propertyType: searchParams.get('propertyType') || 'all',
     bhk: 'all',
@@ -118,8 +120,12 @@ export default function PropertyList() {
 
   // Sync state with URL if needed, but for simplicity we'll let state drive and update URL if it's 'type'
   useEffect(() => {
-    if (searchParams.get('type') && filters.type !== searchParams.get('type')) {
-      setFilters(prev => ({ ...prev, type: searchParams.get('type') || 'all' }));
+    const typeParam = searchParams.get('type');
+    if (typeParam) {
+      const normalizedParam = typeParam === 'all' ? 'all' : normalizeListingType(typeParam);
+      if (filters.type !== normalizedParam) {
+        setFilters(prev => ({ ...prev, type: normalizedParam }));
+      }
     }
   }, [searchParams]);
 
@@ -161,8 +167,8 @@ export default function PropertyList() {
     let result = [...propertiesData];
     
     if (filters.type !== 'all') {
-      result = result.filter(p => p.type === filters.type.toLowerCase());
-      
+      const targetType = normalizeListingType(filters.type);
+      result = result.filter(p => normalizeListingType(p.type) === targetType);
     }
     
     if (filters.location !== 'all') {
@@ -208,8 +214,8 @@ export default function PropertyList() {
           p.featured === true ||
           (p.title && /luxury|lavish|premium|villa/i.test(p.title)) ||
           (p.description && /luxury|lavish|premium/i.test(p.description)) ||
-          (p.type === 'sale' && p.rawPrice >= 20000000) ||
-          (p.type === 'rent' && p.rawPrice >= 100000)
+          (isSaleListing(p.type) && p.rawPrice >= 20000000) ||
+          (!isSaleListing(p.type) && p.rawPrice >= 100000)
         );
       } else {
         result = result.filter(p => (p.status && p.status.toLowerCase() === selectedStatus));

@@ -35,7 +35,7 @@ function LocationCard({ loc }) {
           </h3>
         </div>
         <p className="text-white/80 text-sm mb-3">
-          {loc.count} Properties
+          {loc.count ? `${loc.count} Properties` : 'Explore properties'}
         </p>
         <div className="flex items-center gap-1 text-pink text-sm font-semibold opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           View properties <ArrowRight className="w-4 h-4" />

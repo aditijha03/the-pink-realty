@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
-import { ArrowLeft, Plus, Hash, Home, MapPin, Bed, Bath, Car, Maximize, Image as ImageIcon, UploadCloud } from 'lucide-react';
+import { ArrowLeft, Plus, Hash, Home, MapPin, Bed, Bath, Car, Maximize, Image as ImageIcon, UploadCloud, EyeOff, AlertCircle } from 'lucide-react';
 
 const PREDEFINED_AMENITIES = [
   '24x7 Security', 'Power Backup', 'Lift', 
@@ -35,7 +35,43 @@ export default function PropertyForm() {
   });
 
   const [images, setImages] = useState([]);
+  const [reference, setReference] = useState('');
   const [loading, setLoading] = useState(false);
+  const [publishingDraft, setPublishingDraft] = useState(false);
+  const [feedbackModal, setFeedbackModal] = useState(null);
+
+  const handleCloseFeedbackModal = () => {
+    if (publishingDraft) return;
+    const wasDraft = feedbackModal?.type === 'draft';
+    setFeedbackModal(null);
+    if (wasDraft) {
+      navigate('/admin/properties');
+    }
+  };
+
+  const handlePublishDraft = async () => {
+    if (!feedbackModal?.propertyId) {
+      handleCloseFeedbackModal();
+      return;
+    }
+    setPublishingDraft(true);
+    try {
+      await apiFetch(`/admin/properties/${feedbackModal.propertyId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ showOnWebsite: true })
+      });
+      setFeedbackModal(null);
+      navigate('/admin/properties');
+    } catch (err) {
+      setFeedbackModal({
+        type: 'error',
+        title: 'Could Not Publish Property',
+        message: err.message || 'Failed to turn on "Show on Website".'
+      });
+    } finally {
+      setPublishingDraft(false);
+    }
+  };
 
   useEffect(() => {
     if (isEditing) {
@@ -43,6 +79,7 @@ export default function PropertyForm() {
         try {
           const res = await apiFetch(`/admin/properties/${id}`);
           if (res.data) {
+            setReference(res.data.reference || '');
             setFormData({
               title: res.data.title || '',
               listingType: res.data.listingType || 'sale',
@@ -133,17 +170,27 @@ export default function PropertyForm() {
       };
       
       const endpoint = isEditing ? `/admin/properties/${id}` : '/admin/properties';
-      await apiFetch(endpoint, {
+      const savedResponse = await apiFetch(endpoint, {
         method: isEditing ? 'PUT' : 'POST',
         body: JSON.stringify(payload)
       });
 
       if (!isEditing && !formData.showOnWebsite) {
-        alert("Saved as draft: publish it and turn on 'Show on website' to make it visible");
+        setFeedbackModal({
+          type: 'draft',
+          propertyId: savedResponse?.data?._id,
+          title: 'Saved as Draft',
+          message: 'This property is saved as a draft and hidden from the website. Turn on "Show on Website" now or keep it as a draft.'
+        });
+        return;
       }
       navigate('/admin/properties');
     } catch (err) {
-      alert(err.message);
+      setFeedbackModal({
+        type: 'error',
+        title: 'Could Not Save Property',
+        message: err.message || 'An unexpected error occurred while saving the property.'
+      });
     } finally {
       setLoading(false);
     }
@@ -181,7 +228,7 @@ export default function PropertyForm() {
             </label>
             <input 
               type="text" 
-              value={isEditing ? formData.reference : "PR-XXX (AUTO-GENERATED)"} 
+              value={isEditing ? reference : "PR-XXX (AUTO-GENERATED)"} 
               disabled 
               className="w-full p-3.5 border border-gray-200 dark:border-white/10 rounded-lg bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-gray-400 font-medium" 
             />
@@ -401,6 +448,79 @@ export default function PropertyForm() {
 
         </div>
       </form>
+
+      {feedbackModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="property-feedback-title"
+          onClick={handleCloseFeedbackModal}
+        >
+          <div
+            className="bg-white dark:bg-surface rounded-[20px] p-6 md:p-7 shadow-2xl w-full max-w-md border border-gray-100 dark:border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-4 mb-5">
+              <div
+                className={`p-3 rounded-xl shrink-0 ${
+                  feedbackModal.type === 'error'
+                    ? 'bg-red-500/10 text-red-500 border border-red-500/20'
+                    : 'bg-[#D6246E]/10 text-[#D6246E] border border-[#D6246E]/20'
+                }`}
+              >
+                {feedbackModal.type === 'error' ? (
+                  <AlertCircle className="w-6 h-6" />
+                ) : (
+                  <EyeOff className="w-6 h-6" />
+                )}
+              </div>
+              <div>
+                <h3
+                  id="property-feedback-title"
+                  className="text-xl font-playfair font-bold text-gray-900 dark:text-white mb-1.5"
+                >
+                  {feedbackModal.title}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                  {feedbackModal.message}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-3">
+              {feedbackModal.type === 'draft' ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={publishingDraft}
+                    onClick={handleCloseFeedbackModal}
+                    className="px-5 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 rounded-lg transition-colors disabled:opacity-60"
+                  >
+                    Keep as Draft
+                  </button>
+                  <button
+                    type="button"
+                    disabled={publishingDraft}
+                    onClick={handlePublishDraft}
+                    className="px-6 py-2.5 text-sm font-semibold text-white bg-[#D6246E] hover:bg-pink-700 rounded-lg transition-colors shadow-sm disabled:opacity-60"
+                  >
+                    {publishingDraft ? 'Publishing...' : 'Turn On & Publish'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleCloseFeedbackModal}
+                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#D6246E] hover:bg-pink-700 rounded-lg transition-colors shadow-sm"
+                >
+                  Close
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

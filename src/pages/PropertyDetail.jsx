@@ -5,6 +5,7 @@ import { propertiesData as mockProperties } from '../data/properties';
 import Reveal from '../components/Reveal';
 import PropertyCard from '../components/PropertyCard';
 import { calculateEmi, formatCurrency } from '../lib/emi';
+import { normalizeListingType, isSaleListing } from '../lib/propertyType';
 import { MapPin, Bed, Maximize, Bath, CheckCircle2, Share2, Heart, Loader } from 'lucide-react';
 
 export default function PropertyDetail() {
@@ -42,7 +43,7 @@ export default function PropertyDetail() {
             ...p,
             id: p._id,
             rawPrice: p.price,
-            type: p.listingType || 'buy',
+            type: normalizeListingType(p.listingType),
             bhk: p.bedrooms || 0,
             beds: p.bedrooms || 0,
             baths: p.bathrooms || 0,
@@ -62,7 +63,7 @@ export default function PropertyDetail() {
           const mappedAll = allData.map(sp => ({
              ...sp,
              id: sp._id,
-             type: sp.listingType || 'buy',
+             type: normalizeListingType(sp.listingType),
              location: sp.location?.city || sp.location?.area || sp.location || 'Mumbai',
              image: sp.images?.[0]?.url || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
              bhk: sp.bedrooms || 0,
@@ -177,7 +178,7 @@ export default function PropertyDetail() {
           <div className="flex items-center text-sm font-medium text-text-muted mb-6">
             <Link to="/" className="hover:text-pink transition-colors">Home</Link>
             <span className="mx-2">/</span>
-            <Link to={`/property-list?type=${property.type.toLowerCase()}`} className="hover:text-pink transition-colors capitalize">{property.type}</Link>
+            <Link to={`/property-list?type=${normalizeListingType(property.type)}`} className="hover:text-pink transition-colors capitalize">{isSaleListing(property.type) ? 'Buy' : 'Rent'}</Link>
             <span className="mx-2">/</span>
             <span className="text-text-muted opacity-70 truncate max-w-[200px] sm:max-w-md">{property.title}</span>
           </div>
@@ -190,7 +191,7 @@ export default function PropertyDetail() {
                   <img src={property.image} alt={property.title} className="w-full h-full object-cover" />
                   <div className="absolute top-4 left-4 flex gap-2">
                     <span className="bg-surface-elevated/90 backdrop-blur text-text text-sm font-semibold px-4 py-2 rounded-full shadow-sm">
-                      For {property.type}
+                      {isSaleListing(property.type) ? 'For Sale' : 'For Rent'}
                     </span>
                     {property.isVerified && (
                       <span className="bg-green-500/90 backdrop-blur text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm">
@@ -232,7 +233,7 @@ export default function PropertyDetail() {
                   </div>
                   <div className="text-left md:text-right">
                     <div className="text-3xl font-heading font-bold text-text transition-colors duration-300">{property.price}</div>
-                    {(property.type === 'Buy' || property.type === 'sale') && property.rawPrice && (
+                    {isSaleListing(property.type) && property.rawPrice && (
                       <Link 
                         to={`/emi-calculator?price=${property.rawPrice}`}
                         className="text-sm text-text-muted mt-1 hover:text-pink transition-colors block"
@@ -240,6 +241,9 @@ export default function PropertyDetail() {
                         EMI from {formatCurrency(calculateEmi(property.rawPrice * 0.8, 8.5, 20))}/month &middot; Calculate
                       </Link>
                     )}
+                    <span className="mt-2 inline-flex items-center gap-1.5 bg-pink/10 text-pink border border-pink/20 text-xs font-semibold px-3 py-1 rounded-full">
+                      0% Brokerage Fee
+                    </span>
                   </div>
                 </div>
               </div>

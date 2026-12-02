@@ -3,6 +3,7 @@ import SectionHeader from './SectionHeader';
 import PropertyCard from './PropertyCard';
 import Reveal from './Reveal';
 import { featuredProperties as mockFeatured } from '../data/mockData';
+import { normalizeListingType } from '../lib/propertyType';
 import { Loader } from 'lucide-react';
 
 export default function FeaturedProperties() {
@@ -34,7 +35,7 @@ export default function FeaturedProperties() {
           beds: p.bedrooms,
           baths: p.bathrooms,
           sqft: p.areaSqft,
-          type: p.listingType,
+          type: normalizeListingType(p.listingType),
           propertyType: p.propertyType,
           status: p.constructionStatus,
           image: p.images?.[0]?.url,

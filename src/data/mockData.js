@@ -37,11 +37,11 @@ export const propertyTypes = [
 ];
 
 export const popularLocations = [
-  { id: 1, city: "Mumbai", count: "2,500+", image: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=600&h=800&fit=crop" },
-  { id: 2, city: "Navi Mumbai", count: "1,800+", image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&h=800&fit=crop" },
-  { id: 3, city: "Thane", count: "1,200+", image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=800&fit=crop" },
-  { id: 4, city: "Panvel", count: "800+", image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&h=800&fit=crop" },
-  { id: 5, city: "Pune", count: "1,000+", image: "https://images.unsplash.com/photo-1449844908441-8829872d2607?w=600&h=800&fit=crop" }
+  { id: 1, city: "Mumbai", image: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=600&h=800&fit=crop" },
+  { id: 2, city: "Navi Mumbai", image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&h=800&fit=crop" },
+  { id: 3, city: "Thane", image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=800&fit=crop" },
+  { id: 4, city: "Panvel", image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&h=800&fit=crop" },
+  { id: 5, city: "Pune", image: "https://images.unsplash.com/photo-1449844908441-8829872d2607?w=600&h=800&fit=crop" }
 ];
 
 export const testimonials = [
@@ -74,15 +74,15 @@ export const faqs = [
     answer: "We primarily operate across Mumbai, Navi Mumbai, Thane, Panvel, and Pune, offering a wide range of residential and commercial properties."
   },
   {
-    question: "Are all your properties RERA approved?",
-    answer: "Yes, we prioritize verified and RERA-approved properties to ensure legal safety and transparency for all our clients."
+    question: "How do I verify RERA registration for a property?",
+    answer: "Where RERA registration applies (such as eligible new residential and commercial developments), you can verify the project's registration details directly on the official MahaRERA website before making any commitment."
   },
   {
     question: "Do you help with home loans and documentation?",
     answer: "Absolutely. We provide end-to-end assistance, including connecting you with leading banks for home loans and guiding you through all legal documentation."
   },
   {
-    question: "How much is the typical brokerage fee?",
-    answer: "Our consultancy fees follow standard market practices, usually ranging from 1% to 2% depending on the property type and transaction. We ensure full transparency before any commitment."
+    question: "How much is the brokerage fee?",
+    answer: "We charge 0% brokerage fee with complete transparency and zero hidden charges, helping you save more on your property journey."
   }
 ];

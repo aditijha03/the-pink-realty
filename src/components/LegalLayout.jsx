@@ -14,7 +14,9 @@ const replaceTokens = (text) => {
   }
   
   if (t.includes('{{rera}}')) {
-    t = siteConfig.rera ? t.replace('{{rera}}', `MahaRERA registration no.: ${siteConfig.rera}`) : t.replace('{{rera}}', '');
+    t = siteConfig.reraVerified && siteConfig.rera
+      ? t.replace('{{rera}}', `MahaRERA registered agent (Reg. No.: ${siteConfig.rera}).`)
+      : t.replace('{{rera}}', '');
   }
   
   if (t.includes('{{jurisdiction}}')) {

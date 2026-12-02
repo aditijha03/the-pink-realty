@@ -16,13 +16,13 @@ const reasons = [
   },
   {
     icon: CheckCircle,
-    title: "Verified Opportunities",
-    desc: "Only genuine & RERA-approved properties."
+    title: "Curated Opportunities",
+    desc: "Carefully screened residential and commercial properties."
   },
   {
     icon: UserCheck,
-    title: "Personalized Service",
-    desc: "Tailored solutions for your unique needs."
+    title: "0% Brokerage Fee",
+    desc: "Zero brokerage charges with personalized end-to-end service."
   }
 ];
 

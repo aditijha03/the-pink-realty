@@ -109,6 +109,7 @@ router.delete('/properties/:id', async (req, res) => {
   try {
     const property = await Property.findByIdAndDelete(req.params.id);
     if (!property) return res.status(404).json({ success: false, message: 'Property not found' });
+    await Property.resequenceReferences();
     res.json({ success: true, message: 'Property deleted' });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
