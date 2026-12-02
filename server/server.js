@@ -122,6 +122,25 @@ const csrfProtection = (req, res, next) => {
 
 app.use('/api', csrfProtection);
 
+// Fail fast with 503 JSON when MongoDB is unavailable instead of hanging on query buffering
+const ensureDbConnected = async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  if (mongoose.connection.readyState === 0) {
+    connectDatabase();
+  }
+  const deadline = Date.now() + 3000;
+  while (mongoose.connection.readyState === 2 && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (mongoose.connection.readyState === 1) return next();
+  return res.status(503).json({
+    success: false,
+    message: 'Database temporarily unavailable. Please try again shortly.'
+  });
+};
+
+app.use('/api', ensureDbConnected);
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
